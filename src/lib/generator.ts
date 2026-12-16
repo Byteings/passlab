@@ -29,7 +29,7 @@ export const DEFAULT_OPTIONS: GeneratorOptions = {
  * (a common bug is appending the guaranteed characters at the end).
  */
 export function generatePassword(
-  options: GeneratorOptions,
+  options: GeneratorOptions = DEFAULT_OPTIONS,
   source?: RandomSource,
 ): string {
   const sets = activeSets(options)

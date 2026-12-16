@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import CheckTab from './components/CheckTab'
 import GenerateTab from './components/GenerateTab'
 import { TabBar, type TabDef } from './components/Tabs'
 
@@ -77,7 +78,7 @@ export default function App() {
             aria-labelledby="tab-check"
             hidden={active !== 'check'}
           >
-            <ComingSoon heading="The strength checker" />
+            <CheckTab />
           </div>
           <div
             role="tabpanel"
