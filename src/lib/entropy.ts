@@ -25,3 +25,18 @@ export function passphraseEntropyBits(listSize: number, words: number): number {
 export function formatBits(bits: number): string {
   return `${bits.toFixed(1)} bits`
 }
+
+export type EntropyTier = 'weak' | 'fair' | 'strong' | 'excellent'
+
+/**
+ * Rough buckets for a status badge. The numbers come from the same guidance
+ * that drives the "is this enough" advice: 50 bits is around the floor for a
+ * password a throttled online attacker cannot simply grind, and 100 bits is
+ * comfortably beyond any offline attack against a slow KDF.
+ */
+export function entropyTier(bits: number): EntropyTier {
+  if (bits < 50) return 'weak'
+  if (bits < 70) return 'fair'
+  if (bits < 100) return 'strong'
+  return 'excellent'
+}

@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/* Tailwind v4 ships the `dark:` variant as media-only. The app drives dark
+   mode with a `.dark` class on <html> (defaulting to the OS preference), so
+   the variant has to be redefined to look for that class too. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Keep focus rings visible for keyboard users without the default blue halo. */
+:focus-visible {
+  outline: 2px solid var(--color-emerald-500);
+  outline-offset: 2px;
+}
+
+/* The password itself must be selectable and never wrap mid-character. */
+output,
+code {
+  font-variant-ligatures: none;
+}
