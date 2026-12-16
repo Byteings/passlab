@@ -1,7 +1,14 @@
-import { useEffect, useState } from 'react'
-import CheckTab from './components/CheckTab'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import GenerateTab from './components/GenerateTab'
 import { TabBar, type TabDef } from './components/Tabs'
+
+/**
+ * The checker pulls in zxcvbn's dictionaries and the hashing tab pulls in a
+ * WASM binary - together more than the rest of the app. Loading them on demand
+ * keeps the first paint small for anyone who only wants a password.
+ */
+const CheckTab = lazy(() => import('./components/CheckTab'))
+const HashTab = lazy(() => import('./components/HashTab'))
 
 const TABS: readonly TabDef[] = [
   { id: 'generate', label: 'Generate' },
@@ -26,10 +33,10 @@ function useDarkMode() {
   return [dark, setDark] as const
 }
 
-function ComingSoon({ heading }: { heading: string }) {
+function PanelLoading() {
   return (
     <div className="rounded-xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
-      {heading} is wired up next.
+      Loading...
     </div>
   )
 }
@@ -37,6 +44,14 @@ function ComingSoon({ heading }: { heading: string }) {
 export default function App() {
   const [active, setActive] = useState('generate')
   const [dark, setDark] = useDarkMode()
+
+  // A tab's content is mounted the first time it is opened and stays mounted, so
+  // the deferred chunk loads once and your input survives switching away.
+  const [mounted, setMounted] = useState<readonly string[]>(['generate'])
+
+  useEffect(() => {
+    setMounted((previous) => (previous.includes(active) ? previous : [...previous, active]))
+  }, [active])
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -78,7 +93,11 @@ export default function App() {
             aria-labelledby="tab-check"
             hidden={active !== 'check'}
           >
-            <CheckTab />
+            {mounted.includes('check') && (
+              <Suspense fallback={<PanelLoading />}>
+                <CheckTab />
+              </Suspense>
+            )}
           </div>
           <div
             role="tabpanel"
@@ -86,7 +105,11 @@ export default function App() {
             aria-labelledby="tab-hash"
             hidden={active !== 'hash'}
           >
-            <ComingSoon heading="The hashing lab" />
+            {mounted.includes('hash') && (
+              <Suspense fallback={<PanelLoading />}>
+                <HashTab />
+              </Suspense>
+            )}
           </div>
         </main>
 
